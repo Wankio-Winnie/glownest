@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — GlowNest</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dashboard-page">
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Glow<span>Nest</span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html" class="active">Services</a>
+      <a href="providers.html">Providers</a>
+      <a href="cart.html">Cart</a>
+      <a href="account.html">My Orders</a>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-actions">
+      <a href="cart.html" class="nav-icon-btn" title="Cart">🛒<span class="badge hidden" id="cart-badge">0</span></a>
+      <a href="messages.html" class="nav-icon-btn" title="Notifications">🔔<span class="badge hidden" id="notif-badge">0</span></a>
+      <div id="nav-auth" style="display:none">
+        <a href="login.html" class="btn btn-outline btn-sm">Login</a>
+        <a href="register.html" class="btn btn-primary btn-sm">Sign Up</a>
+      </div>
+      <div id="nav-user" style="display:none;align-items:center;gap:.5rem">
+        <span style="font-size:.88rem;font-weight:600;color:var(--primary)">Hi, <span id="nav-username"></span></span>
+        <a href="php/logout.php" class="btn btn-ghost btn-sm">Logout</a>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<nav class="mobile-nav" id="mobile-nav">
+  <a href="index.html">🏠 Home</a>
+  <a href="dashboard.html">✨ Services</a>
+  <a href="providers.html">👩‍💼 Providers</a>
+  <a href="cart.html">🛒 Cart</a>
+  <a href="account.html">📦 My Orders</a>
+  <a href="messages.html">💬 Messages</a>
+  <a href="php/logout.php">🚪 Logout</a>
+</nav>
+
+<!-- Dash Header -->
+<div class="dash-header">
+  <div class="dash-header-inner">
+    <div class="dash-welcome">Welcome back, <span id="user-name">there</span> ✨</div>
+    <div class="dash-date" id="dash-date"></div>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="section-inner" style="padding-top:0">
+  <div class="stats-row" id="stats-row">
+    <div class="stat-card"><div class="stat-icon rose">📦</div><div><div class="stat-num" id="stat-ordered">–</div><div class="stat-lbl">Ordered</div></div></div>
+    <div class="stat-card"><div class="stat-icon gold">🚚</div><div><div class="stat-num" id="stat-delivered">–</div><div class="stat-lbl">Delivered</div></div></div>
+    <div class="stat-card"><div class="stat-icon green">🛒</div><div><div class="stat-num" id="stat-cart">–</div><div class="stat-lbl">In Cart</div></div></div>
+    <div class="stat-card"><div class="stat-icon blue">🔄</div><div><div class="stat-num" id="stat-refunded">–</div><div class="stat-lbl">Refunded</div></div></div>
+  </div>
+</div>
+
+<!-- Main Catalog -->
+<section class="section">
+  <div class="section-inner">
+    <!-- Search bar -->
+    <div class="filters-bar" style="margin-bottom:1.5rem">
+      <input type="text" class="filter-search" id="catalog-search" placeholder="🔍 Search services & products…">
+      <button class="btn btn-primary btn-sm" onclick="runSearch()">Search</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearSearch()">Clear</button>
+    </div>
+
+    <div class="tabs-container">
+      <div class="tabs">
+        <button class="tab active" data-tab="tab-services">✨ Services</button>
+        <button class="tab" data-tab="tab-products">🛍️ Products</button>
+      </div>
+      <!-- SERVICES TAB -->
+      <div class="tab-panel active" id="tab-services">
+        <div id="services-catalog">
+          <!-- grouped by category -->
+        </div>
+      </div>
+      <!-- PRODUCTS TAB -->
+      <div class="tab-panel" id="tab-products">
+        <div id="products-catalog">
+          <!-- grouped by category -->
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer" style="padding:1.5rem 0">
+  <div class="footer-inner">
+    <div class="footer-bottom"><span>© 2025 GlowNest</span></div>
+  </div>
+</footer>
+<button class="back-to-top" id="back-to-top">↑</button>
+
+<script src="js/app.js"></script>
+<script>
+  let allServices = [];
+  let allProducts = [];
+
+  async function init() {
+    const session = await getSession();
+    if (!session) { window.location.href = 'login.html'; return; }
+
+    document.getElementById('user-name').textContent = session.full_name.split(' ')[0];
+    document.getElementById('dash-date').textContent = new Date().toLocaleDateString('en-KE', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+    // Stats
+    const [orders, cart] = await Promise.all([
+      apiFetch('orders_get.php'),
+      apiFetch('cart_get.php'),
+    ]);
+    if (orders && orders.success) {
+      const data = orders.data;
+      document.getElementById('stat-ordered').textContent   = data.filter(o => o.status === 'ordered').length;
+      document.getElementById('stat-delivered').textContent = data.filter(o => o.status === 'delivered').length;
+      document.getElementById('stat-refunded').textContent  = data.filter(o => o.status === 'refunded').length;
+    }
+    if (cart && cart.success) {
+      document.getElementById('stat-cart').textContent = cart.data.count;
+    }
+
+    // Load catalog
+    const [svc, prd] = await Promise.all([
+      apiFetch('get_services.php'),
+      apiFetch('get_products.php'),
+    ]);
+
+    if (svc && svc.success) { allServices = svc.data; renderGrouped(allServices, 'services-catalog', 'service'); }
+    if (prd && prd.success) { allProducts = prd.data; renderGrouped(allProducts, 'products-catalog', 'product'); }
+
+    // Check if search param
+    const q = getParam('search');
+    if (q) { document.getElementById('catalog-search').value = q; runSearch(); }
+  }
+
+  function renderGrouped(items, containerId, type) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    if (!items.length) { el.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><h3>No items found</h3></div>'; return; }
+
+    const groups = {};
+    items.forEach(i => { if (!groups[i.category]) groups[i.category] = []; groups[i.category].push(i); });
+
+    el.innerHTML = Object.entries(groups).map(([cat, catItems]) => `
+      <div style="margin-bottom:2rem">
+        <h3 style="font-family:var(--font-head);font-size:1.1rem;margin-bottom:1rem;color:var(--primary);border-bottom:2px solid var(--blush-mid);padding-bottom:.4rem">
+          ${categoryEmoji(cat)} ${cat}
+        </h3>
+        <div class="cards-grid">
+          ${catItems.map(i => renderItemCard(i, type)).join('')}
+        </div>
+      </div>`).join('');
+  }
+
+  function runSearch() {
+    const q = (document.getElementById('catalog-search').value || '').toLowerCase().trim();
+    const filteredSvc = q ? allServices.filter(s =>
+      s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q) || (s.description||'').toLowerCase().includes(q)
+    ) : allServices;
+    const filteredPrd = q ? allProducts.filter(p =>
+      p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || (p.description||'').toLowerCase().includes(q)
+    ) : allProducts;
+
+    renderGrouped(filteredSvc, 'services-catalog', 'service');
+    renderGrouped(filteredPrd, 'products-catalog', 'product');
+  }
+
+  function clearSearch() {
+    document.getElementById('catalog-search').value = '';
+    renderGrouped(allServices, 'services-catalog', 'service');
+    renderGrouped(allProducts, 'products-catalog', 'product');
+  }
+
+  document.getElementById('catalog-search').addEventListener('keydown', e => {
+    if (e.key === 'Enter') runSearch();
+  });
+
+  init();
+</script>
+</body>
+</html>

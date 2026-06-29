@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account — GlowNest</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body style="background:var(--gray-light)">
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Glow<span>Nest</span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Services</a>
+      <a href="providers.html">Providers</a>
+      <a href="cart.html">Cart</a>
+      <a href="account.html" class="active">My Orders</a>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-actions">
+      <a href="cart.html" class="nav-icon-btn">🛒<span class="badge hidden" id="cart-badge">0</span></a>
+      <a href="messages.html" class="nav-icon-btn">🔔<span class="badge hidden" id="notif-badge">0</span></a>
+      <div id="nav-auth" style="display:none">
+        <a href="login.html" class="btn btn-outline btn-sm">Login</a>
+      </div>
+      <div id="nav-user" style="display:none;align-items:center;gap:.5rem">
+        <span style="font-size:.88rem;font-weight:600;color:var(--primary)">Hi, <span id="nav-username"></span></span>
+        <a href="php/logout.php" class="btn btn-ghost btn-sm">Logout</a>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<nav class="mobile-nav" id="mobile-nav">
+  <a href="index.html">🏠 Home</a>
+  <a href="dashboard.html">✨ Services</a>
+  <a href="cart.html">🛒 Cart</a>
+  <a href="account.html">📦 My Orders</a>
+  <a href="messages.html">💬 Messages</a>
+  <a href="php/logout.php">🚪 Logout</a>
+</nav>
+
+<div class="page-hero">
+  <div class="section-inner">
+    <h1>📦 My Account</h1>
+    <p>Track your orders, leave reviews, and manage refunds</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-inner">
+    <div class="tabs-container">
+      <div class="tabs">
+        <button class="tab active" data-tab="tab-unpaid">💳 Unpaid</button>
+        <button class="tab" data-tab="tab-ordered">📦 Ordered</button>
+        <button class="tab" data-tab="tab-delivered">✅ Delivered</button>
+        <button class="tab" data-tab="tab-reviews">⭐ Reviews</button>
+        <button class="tab" data-tab="tab-refund">🔄 Refund</button>
+      </div>
+
+      <!-- UNPAID -->
+      <div class="tab-panel active" id="tab-unpaid">
+        <div id="orders-unpaid"><div class="empty-state"><div class="splash-spinner"></div></div></div>
+      </div>
+
+      <!-- ORDERED -->
+      <div class="tab-panel" id="tab-ordered">
+        <div id="orders-ordered"></div>
+      </div>
+
+      <!-- DELIVERED -->
+      <div class="tab-panel" id="tab-delivered">
+        <div id="orders-delivered"></div>
+      </div>
+
+      <!-- REVIEWS -->
+      <div class="tab-panel" id="tab-reviews">
+        <div id="reviews-container">
+          <h3 style="font-family:var(--font-head);margin-bottom:1.5rem">Submit a Review</h3>
+          <div style="background:var(--white);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);padding:1.5rem;max-width:560px">
+            <div id="review-error" class="form-error"></div>
+            <div id="review-success" class="form-success"></div>
+            <form id="review-form" novalidate>
+              <div class="form-group">
+                <label>Order</label>
+                <select id="review-order" class="form-control">
+                  <option value="">Select a delivered order…</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Provider</label>
+                <select id="review-provider" class="form-control">
+                  <option value="">Select provider…</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Rating</label>
+                <div class="star-input" id="star-input">
+                  <input type="radio" name="rating" id="r5" value="5"><label for="r5">★</label>
+                  <input type="radio" name="rating" id="r4" value="4"><label for="r4">★</label>
+                  <input type="radio" name="rating" id="r3" value="3"><label for="r3">★</label>
+                  <input type="radio" name="rating" id="r2" value="2"><label for="r2">★</label>
+                  <input type="radio" name="rating" id="r1" value="1"><label for="r1">★</label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Comment</label>
+                <textarea id="review-comment" class="form-control" rows="3" placeholder="Share your experience…" maxlength="1000"></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Submit Review</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- REFUND -->
+      <div class="tab-panel" id="tab-refund">
+        <div style="background:var(--white);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);padding:1.5rem;max-width:560px">
+          <h3 style="font-family:var(--font-head);margin-bottom:1.2rem">Request a Refund</h3>
+          <div id="refund-error" class="form-error"></div>
+          <div id="refund-success" class="form-success"></div>
+          <form id="refund-form" novalidate>
+            <div class="form-group">
+              <label>Order</label>
+              <select id="refund-order" class="form-control">
+                <option value="">Select an order…</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Reason for Refund</label>
+              <textarea id="refund-reason" class="form-control" rows="4" placeholder="Explain why you're requesting a refund…" maxlength="1000" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Refund Request</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer" style="padding:1.5rem 0">
+  <div class="footer-inner"><div class="footer-bottom"><span>© 2025 GlowNest</span></div></div>
+</footer>
+<button class="back-to-top" id="back-to-top">↑</button>
+
+<script src="js/app.js"></script>
+<script>
+  let allOrders    = [];
+  let allProviders = [];
+
+  async function init() {
+    const session = await getSession();
+    if (!session) { window.location.href = 'login.html'; return; }
+
+    const [oRes, pRes] = await Promise.all([
+      apiFetch('orders_get.php'),
+      apiFetch('get_providers.php'),
+    ]);
+
+    allOrders    = oRes?.success ? oRes.data : [];
+    allProviders = pRes?.success ? pRes.data : [];
+
+    renderOrders('unpaid');
+    populateOrderDropdowns();
+    setupForms();
+  }
+
+  function renderOrders(status) {
+    const el = document.getElementById('orders-' + status);
+    if (!el) return;
+
+    const orders = allOrders.filter(o => o.status === status);
+    if (!orders.length) {
+      el.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><h3>No ${status} orders</h3><p>Your ${status} orders will appear here.</p></div>`;
+      return;
+    }
+
+    el.innerHTML = orders.map(o => {
+      const pill = `<span class="status-pill status-${o.status}">${o.status}</span>`;
+      const items = o.items?.map(i => `${i.item_name} x${i.quantity}`).join(', ') || o.items_summary || '—';
+      return `
+        <div class="order-card">
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.3rem">
+              <span class="order-num">Order #${o.id}</span>
+              ${pill}
+            </div>
+            <div class="order-date">${fmtDate(o.created_at)}</div>
+            <div class="order-items-summary">${escHtml(items)}</div>
+            <div class="order-total">KSh ${Number(o.total_amount).toLocaleString()}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:.5rem;align-items:flex-end">
+            ${status === 'ordered' ? `<button class="btn btn-outline btn-sm" onclick="markDelivered(${o.id},this)">Mark Delivered</button>` : ''}
+            ${(status === 'ordered' || status === 'delivered') ? `<a href="#" class="btn btn-ghost btn-sm" onclick="switchToRefund(${o.id});return false">Request Refund</a>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  async function markDelivered(orderId, btn) {
+    // For demo — in real usage this would be a backend admin action
+    // Here we POST to a simple endpoint stub
+    btn.disabled = true;
+    btn.textContent = 'Updating…';
+    showToast('Status updated to delivered (demo)', 'success');
+    // Update local state
+    const order = allOrders.find(o => o.id === orderId);
+    if (order) {
+      order.status = 'delivered';
+      renderOrders('ordered');
+      renderOrders('delivered');
+    }
+  }
+
+  function switchToRefund(orderId) {
+    // Switch to refund tab and pre-select order
+    document.querySelector('[data-tab="tab-refund"]').click();
+    const sel = document.getElementById('refund-order');
+    if (sel) sel.value = orderId;
+  }
+
+  function populateOrderDropdowns() {
+    // Review order select (delivered orders only)
+    const reviewSel = document.getElementById('review-order');
+    const delivered  = allOrders.filter(o => o.status === 'delivered');
+    delivered.forEach(o => {
+      const opt = new Option(`Order #${o.id} — KSh ${Number(o.total_amount).toLocaleString()}`, o.id);
+      reviewSel?.appendChild(opt);
+    });
+
+    // Review provider select
+    const provSel = document.getElementById('review-provider');
+    allProviders.forEach(p => {
+      const opt = new Option(`${p.full_name} (${p.specialty})`, p.id);
+      provSel?.appendChild(opt);
+    });
+
+    // Refund order select
+    const refundSel = document.getElementById('refund-order');
+    allOrders.filter(o => o.status !== 'refunded').forEach(o => {
+      const opt = new Option(`Order #${o.id} (${o.status}) — KSh ${Number(o.total_amount).toLocaleString()}`, o.id);
+      refundSel?.appendChild(opt);
+    });
+  }
+
+  function setupForms() {
+    // Review form
+    const reviewForm = document.getElementById('review-form');
+    reviewForm?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const errEl = document.getElementById('review-error');
+      const sucEl = document.getElementById('review-success');
+      errEl.classList.remove('show');
+
+      const order_id    = parseInt(document.getElementById('review-order').value);
+      const provider_id = parseInt(document.getElementById('review-provider').value);
+      const ratingEl    = document.querySelector('input[name="rating"]:checked');
+      const comment     = document.getElementById('review-comment').value.trim();
+
+      if (!order_id || !provider_id || !ratingEl) {
+        errEl.textContent = 'Please fill in all review fields.';
+        errEl.classList.add('show');
+        return;
+      }
+
+      const btn = reviewForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = 'Submitting…';
+
+      const res = await apiPost('review_submit.php', { order_id, provider_id, rating: parseInt(ratingEl.value), comment });
+      if (res?.success) {
+        sucEl.textContent = 'Review submitted! Thank you.';
+        sucEl.classList.add('show');
+        reviewForm.reset();
+      } else {
+        errEl.textContent = res?.error || 'Could not submit review.';
+        errEl.classList.add('show');
+      }
+      btn.disabled = false;
+      btn.textContent = 'Submit Review';
+    });
+
+    // Refund form
+    const refundForm = document.getElementById('refund-form');
+    refundForm?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const errEl = document.getElementById('refund-error');
+      const sucEl = document.getElementById('refund-success');
+      errEl.classList.remove('show');
+
+      const order_id = parseInt(document.getElementById('refund-order').value);
+      const reason   = document.getElementById('refund-reason').value.trim();
+
+      if (!order_id || !reason) {
+        errEl.textContent = 'Please select an order and provide a reason.';
+        errEl.classList.add('show');
+        return;
+      }
+
+      const btn = refundForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = 'Submitting…';
+
+      const res = await apiPost('refund_request.php', { order_id, reason });
+      if (res?.success) {
+        sucEl.textContent = 'Refund request submitted! We\'ll review it shortly.';
+        sucEl.classList.add('show');
+        refundForm.reset();
+      } else {
+        errEl.textContent = res?.error || 'Could not submit refund request.';
+        errEl.classList.add('show');
+      }
+      btn.disabled = false;
+      btn.textContent = 'Submit Refund Request';
+    });
+  }
+
+  // Lazy-load order tabs on activate
+  document.addEventListener('tab:activated', e => {
+    const tab = e.target.dataset.tab;
+    if (tab === 'tab-ordered')   renderOrders('ordered');
+    if (tab === 'tab-delivered') renderOrders('delivered');
+  });
+
+  init();
+</script>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GlowNest — Your Beauty, Delivered</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Splash Screen -->
+<div id="splash">
+  <div class="splash-logo">Glow<span>Nest</span></div>
+  <div class="splash-sub">Your Beauty, Delivered.</div>
+  <div class="splash-spinner"></div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Glow<span>Nest</span></a>
+    <div class="nav-links">
+      <a href="index.html" class="active">Home</a>
+      <a href="dashboard.html">Services</a>
+      <a href="providers.html">Providers</a>
+      <a href="cart.html">Cart</a>
+      <a href="account.html">My Orders</a>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-actions">
+      <a href="cart.html" class="nav-icon-btn" title="Cart">
+        🛒
+        <span class="badge hidden" id="cart-badge">0</span>
+      </a>
+      <a href="messages.html" class="nav-icon-btn" title="Notifications">
+        🔔
+        <span class="badge hidden" id="notif-badge">0</span>
+      </a>
+      <div id="nav-auth" style="display:none">
+        <a href="login.html" class="btn btn-outline btn-sm">Login</a>
+        <a href="register.html" class="btn btn-primary btn-sm">Sign Up</a>
+      </div>
+      <div id="nav-user" style="display:none; align-items:center; gap:.5rem">
+        <span style="font-size:.88rem;font-weight:600;color:var(--primary)">Hi, <span id="nav-username"></span></span>
+        <a href="php/logout.php" class="btn btn-ghost btn-sm">Logout</a>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<nav class="mobile-nav" id="mobile-nav">
+  <a href="index.html">🏠 Home</a>
+  <a href="dashboard.html">✨ Services</a>
+  <a href="providers.html">👩‍💼 Providers</a>
+  <a href="cart.html">🛒 Cart</a>
+  <a href="account.html">📦 My Orders</a>
+  <a href="messages.html">💬 Messages</a>
+  <a href="login.html" id="mob-login">🔐 Login</a>
+  <a href="register.html" id="mob-register">📝 Sign Up</a>
+  <a href="php/logout.php" id="mob-logout" style="display:none">🚪 Logout</a>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <h1>Your Beauty,<br><span>Delivered.</span></h1>
+      <p>Book top-rated beauty professionals, shop premium products, and glow up — all in one place.</p>
+      <div class="hero-search">
+        <input type="text" id="hero-search-input" placeholder="Search services, products…" aria-label="Search">
+        <button onclick="handleHeroSearch()">Search</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><span class="num">50+</span><span class="lbl">Services</span></div>
+        <div class="hero-stat"><span class="num">6</span><span class="lbl">Providers</span></div>
+        <div class="hero-stat"><span class="num">3K+</span><span class="lbl">Happy Clients</span></div>
+      </div>
+    </div>
+    <div class="hero-image-wrap">
+      <img class="hero-img-card" src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=400&q=80" alt="Hair salon">
+      <img class="hero-img-card" src="https://images.unsplash.com/photo-1604654894610-df63bc536371?w=400&q=80" alt="Nail art">
+    </div>
+  </div>
+</section>
+
+<!-- Category Grid -->
+<section class="section" style="background:var(--blush)">
+  <div class="section-inner">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Browse <span>Categories</span></h2>
+        <p class="section-sub">Find the beauty service that's right for you</p>
+      </div>
+    </div>
+    <div class="cat-grid" id="cat-grid">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- Featured Services -->
+<section class="section">
+  <div class="section-inner">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Popular <span>Services</span></h2>
+        <p class="section-sub">Hand-picked services our clients love</p>
+      </div>
+      <a href="dashboard.html" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    <div class="cards-grid" id="featured-services">
+      <!-- Skeleton placeholders -->
+    </div>
+  </div>
+</section>
+
+<!-- Featured Products -->
+<section class="section" style="background:var(--gray-light)">
+  <div class="section-inner">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Top <span>Products</span></h2>
+        <p class="section-sub">Premium beauty products delivered to your door</p>
+      </div>
+      <a href="dashboard.html#products" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    <div class="cards-grid" id="featured-products">
+      <!-- Skeleton -->
+    </div>
+  </div>
+</section>
+
+<!-- Featured Providers -->
+<section class="section" style="background:var(--blush)">
+  <div class="section-inner">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Meet Our <span>Providers</span></h2>
+        <p class="section-sub">Trusted beauty professionals ready to serve you</p>
+      </div>
+      <a href="providers.html" class="btn btn-outline btn-sm">All Providers</a>
+    </div>
+    <div class="providers-scroll" id="providers-scroll">
+      <!-- Loaded by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- Why GlowNest -->
+<section class="section">
+  <div class="section-inner">
+    <div class="section-header text-center" style="justify-content:center">
+      <div>
+        <h2 class="section-title">Why <span>GlowNest?</span></h2>
+        <p class="section-sub">Everything you need for your beauty journey</p>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.5rem;margin-top:1rem">
+      <div class="service-card" style="padding:2rem 1.5rem;text-align:center;background:var(--blush)">
+        <div style="font-size:2.5rem;margin-bottom:.75rem">💅</div>
+        <h3 style="font-family:var(--font-head);margin-bottom:.4rem">Expert Providers</h3>
+        <p style="color:var(--gray);font-size:.88rem">Vetted professionals with verified ratings and reviews.</p>
+      </div>
+      <div class="service-card" style="padding:2rem 1.5rem;text-align:center;background:var(--blush)">
+        <div style="font-size:2.5rem;margin-bottom:.75rem">🛒</div>
+        <h3 style="font-family:var(--font-head);margin-bottom:.4rem">Easy Ordering</h3>
+        <p style="color:var(--gray);font-size:.88rem">Book services and shop products in seconds.</p>
+      </div>
+      <div class="service-card" style="padding:2rem 1.5rem;text-align:center;background:var(--blush)">
+        <div style="font-size:2.5rem;margin-bottom:.75rem">💬</div>
+        <h3 style="font-family:var(--font-head);margin-bottom:.4rem">Direct Messaging</h3>
+        <p style="color:var(--gray);font-size:.88rem">Chat with providers before and after your booking.</p>
+      </div>
+      <div class="service-card" style="padding:2rem 1.5rem;text-align:center;background:var(--blush)">
+        <div style="font-size:2.5rem;margin-bottom:.75rem">🔄</div>
+        <h3 style="font-family:var(--font-head);margin-bottom:.4rem">Hassle-Free Refunds</h3>
+        <p style="color:var(--gray);font-size:.88rem">Not satisfied? Request a refund with one click.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">Glow<span>Nest</span></div>
+        <p class="footer-desc">Your one-stop beauty marketplace. Book services, shop products, and connect with top beauty professionals in Kenya.</p>
+        <div class="footer-social">
+          <a href="#" class="social-btn" aria-label="Instagram">📸</a>
+          <a href="#" class="social-btn" aria-label="Twitter">🐦</a>
+          <a href="#" class="social-btn" aria-label="Facebook">👍</a>
+          <a href="#" class="social-btn" aria-label="TikTok">🎵</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="category.html?cat=Hairstyler">Hairstyling</a></li>
+          <li><a href="category.html?cat=Pedicure+%26+Manicure">Manicure</a></li>
+          <li><a href="category.html?cat=Waxing">Waxing</a></li>
+          <li><a href="category.html?cat=Massage">Massage</a></li>
+          <li><a href="category.html?cat=Spa+%26+Steaming">Spa & Steam</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Press</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">Help Centre</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="messages.html">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 GlowNest. All rights reserved.</span>
+      <span>Made with ❤️ in Nairobi, Kenya</span>
+    </div>
+  </div>
+</footer>
+
+<button class="back-to-top" id="back-to-top" aria-label="Back to top">↑</button>
+
+<script src="js/app.js"></script>
+<script>
+  // ── Category Data ────────────────────────────────────────────
+  const CATEGORIES = [
+    { name: 'Hairstyler',          emoji: '💆‍♀️', type: 'service' },
+    { name: 'Pedicure & Manicure', emoji: '💅',   type: 'service' },
+    { name: 'Haircut',             emoji: '✂️',   type: 'service' },
+    { name: 'Waxing',              emoji: '🪮',   type: 'service' },
+    { name: 'Spa & Steaming',      emoji: '🧖‍♀️', type: 'service' },
+    { name: 'Massage',             emoji: '💆',   type: 'service' },
+    { name: 'Hair Products',       emoji: '🧴',   type: 'product' },
+    { name: 'Nail Products',       emoji: '💅',   type: 'product' },
+    { name: 'Hair / Braids',       emoji: '💇‍♀️', type: 'product' },
+  ];
+
+  function renderCategories() {
+    const grid = document.getElementById('cat-grid');
+    if (!grid) return;
+    grid.innerHTML = CATEGORIES.map(c => `
+      <a href="category.html?cat=${encodeURIComponent(c.name)}&type=${c.type}" class="cat-card">
+        <div class="cat-icon">${c.emoji}</div>
+        <span class="cat-name">${c.name}</span>
+      </a>`).join('');
+  }
+
+  async function loadFeaturedServices() {
+    const el = document.getElementById('featured-services');
+    if (!el) return;
+    el.innerHTML = renderSkeletons(4);
+    const res = await apiFetch('get_services.php');
+    if (!res || !res.success) { el.innerHTML = '<p class="text-muted text-center">Could not load services.</p>'; return; }
+    const featured = res.data.slice(0, 8);
+    el.innerHTML = featured.map(s => renderItemCard(s, 'service')).join('');
+  }
+
+  async function loadFeaturedProducts() {
+    const el = document.getElementById('featured-products');
+    if (!el) return;
+    el.innerHTML = renderSkeletons(4);
+    const res = await apiFetch('get_products.php');
+    if (!res || !res.success) { el.innerHTML = '<p class="text-muted text-center">Could not load products.</p>'; return; }
+    const featured = res.data.slice(0, 8);
+    el.innerHTML = featured.map(p => renderItemCard(p, 'product')).join('');
+  }
+
+  async function loadProviders() {
+    const el = document.getElementById('providers-scroll');
+    if (!el) return;
+    const res = await apiFetch('get_providers.php');
+    if (!res || !res.success) return;
+    el.innerHTML = res.data.map(p => renderProviderCard(p, true)).join('');
+  }
+
+  function handleHeroSearch() {
+    const q = document.getElementById('hero-search-input').value.trim();
+    if (q) window.location.href = 'dashboard.html?search=' + encodeURIComponent(q);
+    else window.location.href = 'dashboard.html';
+  }
+
+  document.getElementById('hero-search-input')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleHeroSearch();
+  });
+
+  // Update mobile nav based on session
+  getSession().then(session => {
+    const mobLogin = document.getElementById('mob-login');
+    const mobReg   = document.getElementById('mob-register');
+    const mobLogout = document.getElementById('mob-logout');
+    if (session) {
+      mobLogin && (mobLogin.style.display = 'none');
+      mobReg   && (mobReg.style.display = 'none');
+      mobLogout && (mobLogout.style.display = 'block');
+    }
+  });
+
+  renderCategories();
+  loadFeaturedServices();
+  loadFeaturedProducts();
+  loadProviders();
+</script>
+</body>
+</html>

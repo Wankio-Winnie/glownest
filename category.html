@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Category — GlowNest</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Glow<span>Nest</span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Services</a>
+      <a href="providers.html">Providers</a>
+      <a href="cart.html">Cart</a>
+      <a href="account.html">My Orders</a>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-actions">
+      <a href="cart.html" class="nav-icon-btn">🛒<span class="badge hidden" id="cart-badge">0</span></a>
+      <a href="messages.html" class="nav-icon-btn">🔔<span class="badge hidden" id="notif-badge">0</span></a>
+      <div id="nav-auth" style="display:none">
+        <a href="login.html" class="btn btn-outline btn-sm">Login</a>
+        <a href="register.html" class="btn btn-primary btn-sm">Sign Up</a>
+      </div>
+      <div id="nav-user" style="display:none;align-items:center;gap:.5rem">
+        <span style="font-size:.88rem;font-weight:600;color:var(--primary)">Hi, <span id="nav-username"></span></span>
+        <a href="php/logout.php" class="btn btn-ghost btn-sm">Logout</a>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<nav class="mobile-nav" id="mobile-nav">
+  <a href="index.html">🏠 Home</a>
+  <a href="dashboard.html">✨ Services</a>
+  <a href="providers.html">👩‍💼 Providers</a>
+  <a href="cart.html">🛒 Cart</a>
+  <a href="account.html">📦 My Orders</a>
+  <a href="messages.html">💬 Messages</a>
+</nav>
+
+<!-- Page Hero -->
+<div class="page-hero">
+  <div class="section-inner">
+    <h1 id="page-title">Category</h1>
+    <p id="page-sub">Browse our curated selection</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-inner">
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+      <a href="index.html">Home</a>
+      <span class="sep">›</span>
+      <a href="dashboard.html">All</a>
+      <span class="sep">›</span>
+      <span class="current" id="crumb-cat">—</span>
+    </nav>
+
+    <!-- Filter bar -->
+    <div class="filters-bar">
+      <input type="text" class="filter-search" id="cat-search" placeholder="🔍 Filter within category…">
+      <select class="filter-select" id="sort-select">
+        <option value="name">Sort: Name A–Z</option>
+        <option value="price_asc">Sort: Price Low–High</option>
+        <option value="price_desc">Sort: Price High–Low</option>
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="applyFilter()">Apply</button>
+    </div>
+
+    <div id="items-count" style="color:var(--gray);font-size:.85rem;margin-bottom:1rem"></div>
+    <div class="cards-grid" id="items-grid">
+      <!-- loaded by JS -->
+    </div>
+  </div>
+</section>
+
+<footer class="footer" style="padding:1.5rem 0">
+  <div class="footer-inner"><div class="footer-bottom"><span>© 2025 GlowNest</span></div></div>
+</footer>
+<button class="back-to-top" id="back-to-top">↑</button>
+
+<script src="js/app.js"></script>
+<script>
+  const cat  = getParam('cat');
+  const type = getParam('type') || 'service';
+  let rawItems = [];
+
+  document.getElementById('page-title').textContent = cat || 'All Items';
+  document.getElementById('crumb-cat').textContent  = cat || 'All';
+  document.getElementById('page-sub').textContent   = type === 'service' ? 'Beauty services' : 'Beauty products';
+
+  async function loadItems() {
+    const grid = document.getElementById('items-grid');
+    grid.innerHTML = renderSkeletons(6);
+
+    const endpoint = type === 'service'
+      ? `get_services.php${cat ? '?category=' + encodeURIComponent(cat) : ''}`
+      : `get_products.php${cat ? '?category=' + encodeURIComponent(cat) : ''}`;
+
+    const res = await apiFetch(endpoint);
+    if (!res || !res.success) {
+      grid.innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><h3>Failed to load</h3></div>';
+      return;
+    }
+    rawItems = res.data;
+    renderItems(rawItems);
+  }
+
+  function renderItems(items) {
+    const grid = document.getElementById('items-grid');
+    const count = document.getElementById('items-count');
+    count.textContent = `${items.length} item${items.length !== 1 ? 's' : ''} found`;
+    if (!items.length) {
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🔍</div><h3>No items found</h3><p>Try adjusting your search or filter.</p></div>';
+      return;
+    }
+    grid.innerHTML = items.map(i => renderItemCard(i, type)).join('');
+  }
+
+  function applyFilter() {
+    const q    = document.getElementById('cat-search').value.toLowerCase().trim();
+    const sort = document.getElementById('sort-select').value;
+
+    let items = rawItems.filter(i =>
+      !q || i.name.toLowerCase().includes(q) || (i.description || '').toLowerCase().includes(q)
+    );
+
+    if (sort === 'price_asc')  items = items.sort((a,b) => a.price - b.price);
+    if (sort === 'price_desc') items = items.sort((a,b) => b.price - a.price);
+    if (sort === 'name')       items = items.sort((a,b) => a.name.localeCompare(b.name));
+
+    renderItems(items);
+  }
+
+  document.getElementById('cat-search').addEventListener('keydown', e => { if (e.key === 'Enter') applyFilter(); });
+  document.getElementById('sort-select').addEventListener('change', applyFilter);
+
+  loadItems();
+</script>
+</body>
+</html>

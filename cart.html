@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart — GlowNest</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="cart-page">
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Glow<span>Nest</span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Services</a>
+      <a href="providers.html">Providers</a>
+      <a href="cart.html" class="active">Cart</a>
+      <a href="account.html">My Orders</a>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-actions">
+      <a href="cart.html" class="nav-icon-btn">🛒<span class="badge hidden" id="cart-badge">0</span></a>
+      <a href="messages.html" class="nav-icon-btn">🔔<span class="badge hidden" id="notif-badge">0</span></a>
+      <div id="nav-auth" style="display:none">
+        <a href="login.html" class="btn btn-outline btn-sm">Login</a>
+      </div>
+      <div id="nav-user" style="display:none;align-items:center;gap:.5rem">
+        <span style="font-size:.88rem;font-weight:600;color:var(--primary)">Hi, <span id="nav-username"></span></span>
+        <a href="php/logout.php" class="btn btn-ghost btn-sm">Logout</a>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<nav class="mobile-nav" id="mobile-nav">
+  <a href="index.html">🏠 Home</a>
+  <a href="dashboard.html">✨ Services</a>
+  <a href="cart.html">🛒 Cart</a>
+  <a href="account.html">📦 My Orders</a>
+  <a href="php/logout.php">🚪 Logout</a>
+</nav>
+
+<div class="page-hero">
+  <div class="section-inner">
+    <h1>🛒 My Cart</h1>
+    <p>Review your selected services and products</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-inner">
+    <div id="cart-content">
+      <!-- loaded by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- Checkout Success Modal -->
+<div class="modal-overlay" id="success-modal">
+  <div class="modal">
+    <div class="modal-icon">🎉</div>
+    <h2>Order Placed!</h2>
+    <p id="modal-order-text">Your order has been placed successfully. We'll notify you with updates!</p>
+    <div class="modal-actions">
+      <a href="account.html" class="btn btn-primary">Track Order</a>
+      <a href="dashboard.html" class="btn btn-outline">Continue Shopping</a>
+    </div>
+  </div>
+</div>
+
+<footer class="footer" style="padding:1.5rem 0">
+  <div class="footer-inner"><div class="footer-bottom"><span>© 2025 GlowNest</span></div></div>
+</footer>
+<button class="back-to-top" id="back-to-top">↑</button>
+
+<script src="js/app.js"></script>
+<script>
+  let cartItems = [];
+
+  async function init() {
+    const session = await getSession();
+    if (!session) { window.location.href = 'login.html'; return; }
+    await loadCart();
+  }
+
+  async function loadCart() {
+    const content = document.getElementById('cart-content');
+    content.innerHTML = '<div class="empty-state"><div class="splash-spinner"></div></div>';
+
+    const res = await apiFetch('cart_get.php');
+    if (!res || !res.success) {
+      content.innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><h3>Could not load cart</h3></div>';
+      return;
+    }
+    cartItems = res.data.items;
+    renderCart(res.data);
+  }
+
+  function renderCart({ items, total }) {
+    const content = document.getElementById('cart-content');
+    if (!items.length) {
+      content.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">🛒</div>
+          <h3>Your cart is empty</h3>
+          <p>Browse our services and products to get started.</p>
+          <a href="dashboard.html" class="btn btn-primary mt-2">Start Shopping</a>
+        </div>`;
+      return;
+    }
+
+    content.innerHTML = `
+      <div class="cart-layout">
+        <div>
+          <div class="cart-table-wrap">
+            <table class="cart-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Type</th>
+                  <th>Price</th>
+                  <th>Qty</th>
+                  <th>Subtotal</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="cart-tbody">
+                ${items.map(item => `
+                  <tr id="row-${item.id}">
+                    <td><div class="cart-item-name">${escHtml(item.item_name)}</div></td>
+                    <td><span class="cart-item-type">${item.item_type}</span></td>
+                    <td class="price">KSh ${Number(item.unit_price).toLocaleString()}</td>
+                    <td>
+                      <div class="qty-stepper">
+                        <button class="qty-btn" onclick="changeQty(${item.id}, ${item.quantity - 1})">−</button>
+                        <span class="qty-val" id="qty-${item.id}">${item.quantity}</span>
+                        <button class="qty-btn" onclick="changeQty(${item.id}, ${item.quantity + 1})">+</button>
+                      </div>
+                    </td>
+                    <td class="price" id="sub-${item.id}">KSh ${(item.unit_price * item.quantity).toLocaleString()}</td>
+                    <td>
+                      <button class="btn btn-danger btn-sm" onclick="removeItem(${item.id})">✕</button>
+                    </td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="cart-summary">
+            <div class="summary-title">Order Summary</div>
+            <div class="summary-row"><span>${items.length} item(s)</span><span id="sum-items">KSh ${Number(total).toLocaleString()}</span></div>
+            <div class="summary-row"><span>Delivery</span><span style="color:var(--success)">FREE</span></div>
+            <div class="summary-row total">
+              <span>Total</span>
+              <span id="sum-total">KSh ${Number(total).toLocaleString()}</span>
+            </div>
+            <button class="btn btn-primary w-100 btn-lg mt-2" onclick="checkout()">
+              Proceed to Checkout →
+            </button>
+            <a href="dashboard.html" class="btn btn-ghost w-100 mt-1">Continue Shopping</a>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  async function changeQty(cartId, newQty) {
+    if (newQty < 1) { await removeItem(cartId); return; }
+    const res = await apiPost('cart_update.php', { cart_id: cartId, quantity: newQty });
+    if (res && res.success) {
+      const item = cartItems.find(i => i.id === cartId);
+      if (item) {
+        item.quantity = newQty;
+        document.getElementById('qty-' + cartId).textContent = newQty;
+        document.getElementById('sub-' + cartId).textContent = 'KSh ' + (item.unit_price * newQty).toLocaleString();
+        recalcTotal();
+      }
+    }
+  }
+
+  async function removeItem(cartId) {
+    const res = await apiPost('cart_remove.php', { cart_id: cartId });
+    if (res && res.success) {
+      cartItems = cartItems.filter(i => i.id !== cartId);
+      const row = document.getElementById('row-' + cartId);
+      if (row) row.remove();
+      recalcTotal();
+      if (!cartItems.length) await loadCart();
+      showToast('Item removed', '');
+    }
+  }
+
+  function recalcTotal() {
+    const total = cartItems.reduce((s, i) => s + i.unit_price * i.quantity, 0);
+    const el = document.getElementById('sum-total');
+    const el2 = document.getElementById('sum-items');
+    if (el) el.textContent = 'KSh ' + total.toLocaleString();
+    if (el2) el2.textContent = 'KSh ' + total.toLocaleString();
+    const badge = document.getElementById('cart-badge');
+    if (badge) { badge.textContent = cartItems.length; badge.classList.toggle('hidden', !cartItems.length); }
+  }
+
+  async function checkout() {
+    const btn = event.target;
+    btn.disabled = true;
+    btn.textContent = 'Placing order…';
+
+    const res = await apiPost('order_create.php', {});
+    if (res && res.success) {
+      document.getElementById('modal-order-text').textContent =
+        `Order #${res.data.order_id} placed! Total: KSh ${Number(res.data.total).toLocaleString()}`;
+      document.getElementById('success-modal').classList.add('open');
+      cartItems = [];
+      const badge = document.getElementById('cart-badge');
+      if (badge) { badge.textContent = 0; badge.classList.add('hidden'); }
+    } else {
+      showToast(res?.error || 'Checkout failed', 'error');
+      btn.disabled = false;
+      btn.textContent = 'Proceed to Checkout →';
+    }
+  }
+
+  document.getElementById('success-modal').addEventListener('click', e => {
+    if (e.target === document.getElementById('success-modal'))
+      document.getElementById('success-modal').classList.remove('open');
+  });
+
+  init();
+</script>
+</body>
+</html>

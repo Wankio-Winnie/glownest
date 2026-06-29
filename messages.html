@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Messages — GlowNest</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Glow<span>Nest</span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Services</a>
+      <a href="providers.html">Providers</a>
+      <a href="cart.html">Cart</a>
+      <a href="account.html">My Orders</a>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-actions">
+      <a href="cart.html" class="nav-icon-btn">🛒<span class="badge hidden" id="cart-badge">0</span></a>
+      <a href="messages.html" class="nav-icon-btn active">🔔<span class="badge hidden" id="notif-badge">0</span></a>
+      <div id="nav-auth" style="display:none">
+        <a href="login.html" class="btn btn-outline btn-sm">Login</a>
+      </div>
+      <div id="nav-user" style="display:none;align-items:center;gap:.5rem">
+        <span style="font-size:.88rem;font-weight:600;color:var(--primary)">Hi, <span id="nav-username"></span></span>
+        <a href="php/logout.php" class="btn btn-ghost btn-sm">Logout</a>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<nav class="mobile-nav" id="mobile-nav">
+  <a href="index.html">🏠 Home</a>
+  <a href="dashboard.html">✨ Services</a>
+  <a href="cart.html">🛒 Cart</a>
+  <a href="account.html">📦 My Orders</a>
+  <a href="php/logout.php">🚪 Logout</a>
+</nav>
+
+<div class="page-hero">
+  <div class="section-inner">
+    <h1>💬 Messages & Notifications</h1>
+    <p>Stay connected with your beauty providers</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-inner">
+    <div class="tabs-container">
+      <div class="tabs">
+        <button class="tab active" data-tab="tab-messages">💬 Messages</button>
+        <button class="tab" data-tab="tab-notifs">🔔 Notifications</button>
+      </div>
+
+      <!-- MESSAGES -->
+      <div class="tab-panel active" id="tab-messages">
+        <div class="messages-layout" id="messages-layout">
+          <!-- Conversation list -->
+          <div class="conv-list" id="conv-list">
+            <div style="padding:1rem;text-align:center;color:var(--gray);font-size:.88rem">Loading…</div>
+          </div>
+          <!-- Chat box -->
+          <div class="chat-box" id="chat-box">
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--gray)">
+              <div style="text-align:center">
+                <div style="font-size:3rem;margin-bottom:.5rem">💬</div>
+                <div>Select a conversation or start a new one</div>
+                <a href="providers.html" class="btn btn-primary btn-sm mt-2">Browse Providers</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div class="tab-panel" id="tab-notifs">
+        <div class="notif-list" id="notif-list">
+          <div style="text-align:center;color:var(--gray);padding:2rem">Loading notifications…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer" style="padding:1.5rem 0">
+  <div class="footer-inner"><div class="footer-bottom"><span>© 2025 GlowNest</span></div></div>
+</footer>
+<button class="back-to-top" id="back-to-top">↑</button>
+
+<script src="js/app.js"></script>
+<script>
+  let providers    = [];
+  let allMessages  = [];
+  let currentProv  = null;
+  let currentUserId = null;
+
+  async function init() {
+    const session = await getSession();
+    if (!session) { window.location.href = 'login.html'; return; }
+    currentUserId = session.user_id;
+
+    // Load providers for conv list
+    const [pRes, mRes] = await Promise.all([
+      apiFetch('get_providers.php'),
+      apiFetch('messages_get.php'),
+    ]);
+
+    providers   = pRes?.success ? pRes.data : [];
+    allMessages = mRes?.success ? mRes.data : [];
+
+    renderConvList();
+
+    // Auto-open if provider_id param
+    const pid  = getParam('provider_id');
+    const pname = getParam('name');
+    if (pid) {
+      const p = providers.find(x => String(x.id) === pid)
+             || { id: parseInt(pid), full_name: pname || 'Provider', profile_image: '', specialty: '' };
+      openConversation(p);
+    }
+
+    // Notifications
+    loadNotifications();
+  }
+
+  function renderConvList() {
+    const el = document.getElementById('conv-list');
+    if (!providers.length) {
+      el.innerHTML = '<div style="padding:1rem;text-align:center;color:var(--gray);font-size:.88rem">No providers found.</div>';
+      return;
+    }
+    el.innerHTML = providers.map(p => `
+      <div class="conv-item" onclick="openConversation(${JSON.stringify(p).replace(/"/g,'&quot;')})" id="conv-${p.id}">
+        <img class="conv-avatar" src="${escHtml(p.profile_image || '')}"
+             onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(p.full_name)}&background=FCE4EC&color=C2185B&size=42'"
+             alt="${escHtml(p.full_name)}">
+        <div class="conv-info">
+          <div class="conv-name">${escHtml(p.full_name)}</div>
+          <div class="conv-preview">${escHtml(p.specialty || '')}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  function openConversation(p) {
+    if (typeof p === 'string') p = JSON.parse(p);
+    currentProv = p;
+
+    // Highlight active
+    document.querySelectorAll('.conv-item').forEach(el => el.classList.remove('active'));
+    const item = document.getElementById('conv-' + p.id);
+    if (item) item.classList.add('active');
+
+    const convMsgs = allMessages.filter(m =>
+      (m.sender_id == p.id && m.sender_type === 'provider') ||
+      (m.receiver_id == p.id && m.sender_type === 'user')
+    ).reverse();
+
+    const chatBox = document.getElementById('chat-box');
+    chatBox.innerHTML = `
+      <div class="chat-header">
+        <img class="conv-avatar" src="${escHtml(p.profile_image || '')}"
+             onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(p.full_name)}&background=FCE4EC&color=C2185B&size=42'"
+             alt="">
+        <div>
+          <div style="font-weight:700;font-size:.95rem">${escHtml(p.full_name)}</div>
+          <div style="font-size:.78rem;color:var(--primary)">${escHtml(p.specialty || '')}</div>
+        </div>
+      </div>
+      <div class="chat-messages" id="chat-msgs">
+        ${convMsgs.length
+          ? convMsgs.map(m => {
+              const sent = m.sender_type === 'user';
+              return `<div>
+                <div class="msg-bubble ${sent ? 'sent' : 'received'}">${escHtml(m.message_text)}</div>
+                <div class="msg-time" style="text-align:${sent?'right':'left'}">${fmtDateTime(m.sent_at)}</div>
+              </div>`;
+            }).join('')
+          : '<div style="text-align:center;color:var(--gray);padding:2rem;font-size:.88rem">No messages yet. Say hello! 👋</div>'}
+      </div>
+      <div class="chat-input-row">
+        <input type="text" class="chat-input" id="chat-input" placeholder="Type a message…" maxlength="2000">
+        <button class="btn btn-primary btn-sm" onclick="sendMessage()">Send ➤</button>
+      </div>`;
+
+    // Scroll to bottom
+    const msgs = document.getElementById('chat-msgs');
+    if (msgs) msgs.scrollTop = msgs.scrollHeight;
+
+    // Enter to send
+    document.getElementById('chat-input')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    });
+  }
+
+  async function sendMessage() {
+    if (!currentProv) return;
+    const input = document.getElementById('chat-input');
+    const text  = input?.value.trim();
+    if (!text) return;
+
+    input.value = '';
+    const res = await apiPost('message_send.php', { receiver_id: currentProv.id, message_text: text });
+
+    if (res && res.success) {
+      // Append message locally
+      const msgs = document.getElementById('chat-msgs');
+      const now  = new Date().toISOString();
+      const msgObj = { sender_type: 'user', message_text: text, sent_at: now };
+      allMessages.unshift(msgObj);
+
+      const div = document.createElement('div');
+      div.innerHTML = `<div class="msg-bubble sent">${escHtml(text)}</div>
+        <div class="msg-time" style="text-align:right">${fmtDateTime(now)}</div>`;
+      // Remove "no messages" placeholder if present
+      const noMsg = msgs?.querySelector('[style*="No messages"]');
+      if (noMsg) noMsg.remove();
+      msgs?.appendChild(div);
+      msgs.scrollTop = msgs.scrollHeight;
+    } else {
+      showToast(res?.error || 'Could not send message', 'error');
+    }
+  }
+
+  async function loadNotifications() {
+    const el  = document.getElementById('notif-list');
+    const res = await apiFetch('notifications_get.php?mark_read=1');
+    if (!res || !res.success) {
+      el.innerHTML = '<div style="text-align:center;color:var(--gray);padding:2rem">Could not load notifications.</div>';
+      return;
+    }
+    const notifs = res.data.notifications;
+    if (!notifs.length) {
+      el.innerHTML = '<div class="empty-state"><div class="empty-icon">🔔</div><h3>No notifications yet</h3></div>';
+      return;
+    }
+    el.innerHTML = notifs.map(n => `
+      <div class="notif-item ${n.is_read ? '' : 'unread'}">
+        <div class="notif-icon">${n.is_read ? '📩' : '🔔'}</div>
+        <div>
+          <div class="notif-text">${escHtml(n.message)}</div>
+          <div class="notif-time">${fmtDateTime(n.created_at)}</div>
+        </div>
+      </div>`).join('');
+
+    // Reset badge
+    const badge = document.getElementById('notif-badge');
+    if (badge) { badge.textContent = 0; badge.classList.add('hidden'); }
+  }
+
+  // Show notifications when tab activated
+  document.addEventListener('tab:activated', e => {
+    if (e.target.dataset.tab === 'tab-notifs') loadNotifications();
+  });
+
+  init();
+</script>
+</body>
+</html>

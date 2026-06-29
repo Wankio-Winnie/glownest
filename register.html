@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — GlowNest</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">Glow<span>Nest</span></div>
+    <p class="auth-subtitle">Create your account and start glowing ✨</p>
+
+    <div id="form-error" class="form-error"></div>
+    <div id="form-success" class="form-success"></div>
+
+    <form id="register-form" novalidate>
+      <div class="form-group">
+        <label for="full_name">Full Name</label>
+        <input type="text" id="full_name" class="form-control" placeholder="Jane Doe" required autocomplete="name">
+      </div>
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" class="form-control" placeholder="you@example.com" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="password" class="form-control" placeholder="Create a strong password" required autocomplete="new-password">
+          <button type="button" class="pw-toggle" aria-label="Toggle password visibility" onclick="togglePw('password', this)">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <ul class="pw-rules" id="pw-rules">
+          <li id="rule-min">At least 8 characters</li>
+          <li id="rule-upper">At least one uppercase letter (A–Z)</li>
+          <li id="rule-lower">At least one lowercase letter (a–z)</li>
+          <li id="rule-digit">At least one number (0–9)</li>
+          <li id="rule-symbol">At least one symbol (!@#$%^&* …)</li>
+        </ul>
+      </div>
+      <div class="form-group">
+        <label for="confirm_password">Confirm Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="confirm_password" class="form-control" placeholder="Repeat password" required autocomplete="new-password">
+          <button type="button" class="pw-toggle" aria-label="Toggle confirm password visibility" onclick="togglePw('confirm_password', this)">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <p class="form-hint" id="confirm-match"></p>
+      </div>
+      <button type="submit" class="btn btn-primary w-100 btn-lg" id="submit-btn">
+        Create Account
+      </button>
+    </form>
+
+    <p class="auth-alt">Already have an account? <a href="login.html">Sign In</a></p>
+    <p class="auth-alt"><a href="index.html">← Back to Home</a></p>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  getSession().then(session => { if (session) window.location.href = 'dashboard.html'; });
+
+  const form        = document.getElementById('register-form');
+  const errEl       = document.getElementById('form-error');
+  const sucEl       = document.getElementById('form-success');
+  const btn         = document.getElementById('submit-btn');
+  const pwInput     = document.getElementById('password');
+  const confirmInput = document.getElementById('confirm_password');
+  const confirmHint  = document.getElementById('confirm-match');
+
+  // Password toggle
+  function togglePw(id, toggleBtn) {
+    const input = document.getElementById(id);
+    const isHidden = input.type === 'password';
+    input.type = isHidden ? 'text' : 'password';
+    toggleBtn.querySelector('svg').innerHTML = isHidden
+      ? '<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>'
+      : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  }
+
+  // Strength rules
+  const rules = {
+    'rule-min':    v => v.length >= 8,
+    'rule-upper':  v => /[A-Z]/.test(v),
+    'rule-lower':  v => /[a-z]/.test(v),
+    'rule-digit':  v => /[0-9]/.test(v),
+    'rule-symbol': v => /[^A-Za-z0-9]/.test(v),
+  };
+
+  pwInput.addEventListener('input', () => {
+    const v = pwInput.value;
+    for (const [id, test] of Object.entries(rules)) {
+      document.getElementById(id).classList.toggle('met', test(v));
+    }
+  });
+
+  function allRulesMet(v) {
+    return Object.values(rules).every(test => test(v));
+  }
+
+  // Live confirm-password match feedback
+  function checkMatch() {
+    const v = confirmInput.value;
+    if (!v) { confirmHint.textContent = ''; confirmHint.style.color = ''; return; }
+    if (v === pwInput.value) {
+      confirmHint.textContent = 'Passwords match';
+      confirmHint.style.color = 'var(--success)';
+    } else {
+      confirmHint.textContent = 'Passwords do not match';
+      confirmHint.style.color = 'var(--danger)';
+    }
+  }
+  confirmInput.addEventListener('input', checkMatch);
+  pwInput.addEventListener('input', () => { if (confirmInput.value) checkMatch(); });
+
+  function showError(msg)   { errEl.textContent = msg; errEl.classList.add('show'); sucEl.classList.remove('show'); }
+  function showSuccess(msg) { sucEl.textContent = msg; sucEl.classList.add('show'); errEl.classList.remove('show'); }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errEl.classList.remove('show');
+
+    const full_name        = document.getElementById('full_name').value.trim();
+    const email            = document.getElementById('email').value.trim();
+    const password         = document.getElementById('password').value;
+    const confirm_password = document.getElementById('confirm_password').value;
+
+    if (!full_name || !email || !password || !confirm_password) {
+      showError('All fields are required.'); return;
+    }
+    if (!allRulesMet(password)) {
+      showError('Password does not meet all requirements.'); return;
+    }
+    if (password !== confirm_password) {
+      showError('Passwords do not match.'); return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Creating account…';
+
+    const res = await apiPost('register.php', { full_name, email, password, confirm_password });
+
+    if (res && res.success) {
+      showSuccess('Account created! Signing you in…');
+      const loginRes = await apiPost('login.php', { email, password });
+      if (loginRes && loginRes.success) {
+        setTimeout(() => window.location.href = 'dashboard.html', 800);
+      } else {
+        setTimeout(() => window.location.href = 'login.html', 800);
+      }
+    } else {
+      showError(res?.error || 'Registration failed.');
+      btn.disabled = false;
+      btn.textContent = 'Create Account';
+    }
+  });
+</script>
+</body>
+</html>

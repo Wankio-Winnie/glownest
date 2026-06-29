@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beauty Providers — GlowNest</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Glow<span>Nest</span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Services</a>
+      <a href="providers.html" class="active">Providers</a>
+      <a href="cart.html">Cart</a>
+      <a href="account.html">My Orders</a>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-actions">
+      <a href="cart.html" class="nav-icon-btn">🛒<span class="badge hidden" id="cart-badge">0</span></a>
+      <a href="messages.html" class="nav-icon-btn">🔔<span class="badge hidden" id="notif-badge">0</span></a>
+      <div id="nav-auth" style="display:none">
+        <a href="login.html" class="btn btn-outline btn-sm">Login</a>
+        <a href="register.html" class="btn btn-primary btn-sm">Sign Up</a>
+      </div>
+      <div id="nav-user" style="display:none;align-items:center;gap:.5rem">
+        <span style="font-size:.88rem;font-weight:600;color:var(--primary)">Hi, <span id="nav-username"></span></span>
+        <a href="php/logout.php" class="btn btn-ghost btn-sm">Logout</a>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<nav class="mobile-nav" id="mobile-nav">
+  <a href="index.html">🏠 Home</a>
+  <a href="dashboard.html">✨ Services</a>
+  <a href="providers.html">👩‍💼 Providers</a>
+  <a href="cart.html">🛒 Cart</a>
+  <a href="account.html">📦 My Orders</a>
+  <a href="messages.html">💬 Messages</a>
+</nav>
+
+<div class="page-hero">
+  <div class="section-inner">
+    <h1>👩‍💼 Our Beauty Providers</h1>
+    <p>Connect with verified, top-rated beauty professionals</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-inner">
+    <!-- Filters -->
+    <div class="filters-bar">
+      <input type="text" class="filter-search" id="prov-search" placeholder="🔍 Search providers…">
+      <select class="filter-select" id="specialty-filter">
+        <option value="">All Specialties</option>
+        <option>Hairdresser</option>
+        <option>Nail Tech</option>
+        <option>Barber</option>
+        <option>Masseuse</option>
+        <option>Wig Installer</option>
+        <option>Aesthetician</option>
+      </select>
+      <select class="filter-select" id="gender-filter">
+        <option value="">All Genders</option>
+        <option value="Female">Female</option>
+        <option value="Male">Male</option>
+        <option value="Other">Other</option>
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="applyFilters()">Filter</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearFilters()">Clear</button>
+    </div>
+
+    <div id="prov-count" style="color:var(--gray);font-size:.85rem;margin-bottom:1rem"></div>
+    <div class="providers-grid" id="providers-grid">
+      <!-- loaded by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- CTA Banner -->
+<section class="section" style="background:linear-gradient(135deg,var(--primary-dark),var(--primary))">
+  <div class="section-inner" style="text-align:center">
+    <h2 style="color:var(--white);font-family:var(--font-head);font-size:2rem;margin-bottom:.75rem">Ready to glow up?</h2>
+    <p style="color:rgba(255,255,255,.85);margin-bottom:1.5rem">Book a service from any of our certified providers today.</p>
+    <a href="dashboard.html" class="btn btn-gold btn-lg">Browse Services</a>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">Glow<span>Nest</span></div>
+        <p class="footer-desc">Your one-stop beauty marketplace. Book services, shop products, and connect with top beauty professionals in Kenya.</p>
+        <div class="footer-social">
+          <a href="#" class="social-btn">📸</a>
+          <a href="#" class="social-btn">🐦</a>
+          <a href="#" class="social-btn">👍</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="dashboard.html">All Services</a></li>
+          <li><a href="cart.html">My Cart</a></li>
+          <li><a href="account.html">My Orders</a></li>
+          <li><a href="messages.html">Messages</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">Help Centre</a></li>
+          <li><a href="#">Contact Us</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="#">hello@glownest.co.ke</a></li>
+          <li><a href="#">+254 700 000 000</a></li>
+          <li><a href="#">Nairobi, Kenya</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom"><span>© 2025 GlowNest</span><span>Made with ❤️ in Nairobi, Kenya</span></div>
+  </div>
+</footer>
+<button class="back-to-top" id="back-to-top">↑</button>
+
+<script src="js/app.js"></script>
+<script>
+  let rawProviders = [];
+
+  async function loadProviders() {
+    const grid = document.getElementById('providers-grid');
+    grid.innerHTML = renderSkeletons(6);
+
+    const specialty = document.getElementById('specialty-filter').value;
+    const gender    = document.getElementById('gender-filter').value;
+
+    let url = 'get_providers.php?';
+    if (specialty) url += 'specialty=' + encodeURIComponent(specialty) + '&';
+    if (gender)    url += 'gender=' + encodeURIComponent(gender);
+
+    const res = await apiFetch(url);
+    rawProviders = res?.success ? res.data : [];
+    renderProviders(rawProviders);
+  }
+
+  function renderProviders(providers) {
+    const grid  = document.getElementById('providers-grid');
+    const count = document.getElementById('prov-count');
+    count.textContent = `${providers.length} provider${providers.length !== 1 ? 's' : ''} found`;
+
+    if (!providers.length) {
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🔍</div><h3>No providers found</h3><p>Try adjusting your filters.</p></div>';
+      return;
+    }
+    grid.innerHTML = providers.map(p => renderProviderCard(p, false)).join('');
+  }
+
+  function applyFilters() {
+    const q = document.getElementById('prov-search').value.toLowerCase().trim();
+    let providers = rawProviders;
+    if (q) {
+      providers = providers.filter(p =>
+        p.full_name.toLowerCase().includes(q) ||
+        (p.specialty||'').toLowerCase().includes(q) ||
+        (p.bio||'').toLowerCase().includes(q)
+      );
+    }
+    renderProviders(providers);
+  }
+
+  function clearFilters() {
+    document.getElementById('prov-search').value = '';
+    document.getElementById('specialty-filter').value = '';
+    document.getElementById('gender-filter').value = '';
+    loadProviders();
+  }
+
+  document.getElementById('prov-search').addEventListener('keydown', e => { if (e.key === 'Enter') applyFilters(); });
+  document.getElementById('specialty-filter').addEventListener('change', loadProviders);
+  document.getElementById('gender-filter').addEventListener('change', loadProviders);
+
+  loadProviders();
+</script>
+</body>
+</html>
