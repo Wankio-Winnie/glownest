@@ -11,7 +11,7 @@ CREATE DATABASE glownest_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 Copy (or symlink) this folder to your LAMPP web root:
 sudo cp -r /home/daniel/Documents/Projects/glownest /opt/lampp/htdocs/glownest
 # OR create a symlink:
-sudo ln -s /home/daniel/Documents/Projects/glownest /opt/lampp/htdocs/glownest
+sudo ln -s /home/<computerName>/Documents/Projects/glownest /opt/lampp/htdocs/glownest
 4. Initialise Tables & Seed Data
 Visit in your browser — run once only:
 http://localhost/glownest/php/init_db.php
